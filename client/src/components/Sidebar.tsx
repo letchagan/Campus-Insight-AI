@@ -1,8 +1,8 @@
 import { Link, useLocation } from "wouter";
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Upload, 
+import {
+  LayoutDashboard,
+  FileText,
+  Upload,
   GraduationCap
 } from "lucide-react";
 
@@ -23,7 +23,7 @@ export function Sidebar() {
             <GraduationCap className="w-6 h-6 text-primary" />
           </div>
           <h1 className="text-xl font-bold font-display text-foreground">
-            Campus Fair AI
+            Campus Insight
           </h1>
         </div>
       </div>
@@ -32,15 +32,15 @@ export function Sidebar() {
         {links.map((link) => {
           const Icon = link.icon;
           const isActive = location === link.href;
-          
+
           return (
-            <Link 
+            <Link
               key={link.href}
               href={link.href}
               className={`
                 flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all duration-200
-                ${isActive 
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
+                ${isActive
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }
               `}
@@ -59,7 +59,7 @@ export function Sidebar() {
           </p>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-sm text-indigo-700 font-medium">AI Engine Online</span>
+            <span className="text-sm text-indigo-700 font-medium">System Online</span>
           </div>
         </div>
       </div>

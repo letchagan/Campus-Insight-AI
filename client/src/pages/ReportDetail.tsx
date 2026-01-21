@@ -3,14 +3,14 @@ import { useRoute, Link } from "wouter";
 import { RiskBadge } from "@/components/RiskBadge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, AlertCircle, TrendingUp, Users } from "lucide-react";
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
 } from "recharts";
 
 export default function ReportDetail() {
@@ -40,7 +40,7 @@ export default function ReportDetail() {
 
   // Calculate some derived stats
   const similarPairs = report.details.similarAnswerPairs || [];
-  
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-5xl mx-auto">
       <Link href="/reports">
@@ -63,7 +63,7 @@ export default function ReportDetail() {
                 Generated on {new Date(report.createdAt!).toLocaleDateString()}
               </p>
             </div>
-            
+
             <div className="flex items-center gap-8">
               <div className="text-right">
                 <p className="text-sm font-medium text-muted-foreground">Fairness Score</p>
@@ -83,7 +83,7 @@ export default function ReportDetail() {
             <section>
               <h3 className="text-lg font-bold font-display mb-4 flex items-center gap-2">
                 <AlertCircle className="w-5 h-5 text-primary" />
-                AI Analysis & Explanation
+                Analysis & Explanation
               </h3>
               <div className="bg-muted/30 p-6 rounded-xl border border-border leading-relaxed text-foreground/80">
                 {report.details.explanation}
@@ -134,7 +134,7 @@ export default function ReportDetail() {
           </div>
 
           <div className="space-y-6">
-             <div className="bg-muted/10 p-6 rounded-xl border border-border">
+            <div className="bg-muted/10 p-6 rounded-xl border border-border">
               <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-4">
                 Score Distribution
               </h3>
@@ -162,11 +162,11 @@ export default function ReportDetail() {
                 Recommendation
               </h3>
               <p className="text-sm text-blue-700 leading-relaxed">
-                {report.biasRisk === "High" 
-                  ? "Immediate review recommended. Consider re-evaluating the highlighted answer pairs." 
-                  : report.biasRisk === "Medium" 
-                  ? "Monitor grading patterns for future exams. Some minor discrepancies noted." 
-                  : "Grading is consistent. No action required."}
+                {report.biasRisk === "High"
+                  ? "Immediate review recommended. Consider re-evaluating the highlighted answer pairs."
+                  : report.biasRisk === "Medium"
+                    ? "Monitor grading patterns for future exams. Some minor discrepancies noted."
+                    : "Grading is consistent. No action required."}
               </p>
             </div>
           </div>

@@ -30,7 +30,7 @@ export default function ReportsList() {
     );
   }
 
-  const filteredReports = reports?.filter(r => 
+  const filteredReports = reports?.filter(r =>
     r.subject.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
 
@@ -39,16 +39,16 @@ export default function ReportsList() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Fairness Reports</h1>
-          <p className="text-muted-foreground mt-1">AI-generated analysis of grading consistency per subject.</p>
+          <p className="text-muted-foreground mt-1">Automated analysis of grading consistency per subject.</p>
         </div>
-        
+
         <GenerateReportDialog />
       </div>
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input 
-          placeholder="Search subjects..." 
+        <Input
+          placeholder="Search subjects..."
           className="pl-10 max-w-sm bg-white"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -80,7 +80,7 @@ export default function ReportsList() {
                   </div>
                   <RiskBadge level={report.biasRisk} />
                 </div>
-                
+
                 <div className="flex items-end gap-2 mb-4">
                   <span className="text-4xl font-bold font-display tracking-tight">
                     {report.fairnessScore}

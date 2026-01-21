@@ -46,10 +46,10 @@ export default function UploadAnswers() {
 
   const handleSubmit = () => {
     // Validate
-    const isValid = entries.every(e => 
-      e.subject.trim() && 
-      e.questionId.trim() && 
-      e.marks.trim() && 
+    const isValid = entries.every(e =>
+      e.subject.trim() &&
+      e.questionId.trim() &&
+      e.marks.trim() &&
       e.answerText.trim()
     );
 
@@ -92,7 +92,7 @@ export default function UploadAnswers() {
       <div>
         <h1 className="text-3xl font-display font-bold text-foreground">Upload Answer Scripts</h1>
         <p className="text-muted-foreground mt-1">
-          Add answer scripts manually or bulk upload for AI analysis.
+          Add answer scripts manually or bulk upload for analysis.
         </p>
       </div>
 
@@ -107,9 +107,9 @@ export default function UploadAnswers() {
               className="bg-white p-6 rounded-xl border border-border shadow-sm relative group"
             >
               <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => removeEntry(entry.id)}
                   className="text-muted-foreground hover:text-destructive"
                   disabled={entries.length === 1}
@@ -129,7 +129,7 @@ export default function UploadAnswers() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor={`subject-${entry.id}`}>Subject</Label>
-                      <Input 
+                      <Input
                         id={`subject-${entry.id}`}
                         placeholder="e.g. Data Structures"
                         value={entry.subject}
@@ -139,7 +139,7 @@ export default function UploadAnswers() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`qid-${entry.id}`}>Question ID</Label>
-                      <Input 
+                      <Input
                         id={`qid-${entry.id}`}
                         placeholder="e.g. Q1.a"
                         value={entry.questionId}
@@ -149,7 +149,7 @@ export default function UploadAnswers() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={`marks-${entry.id}`}>Marks Awarded</Label>
-                      <Input 
+                      <Input
                         id={`marks-${entry.id}`}
                         type="number"
                         placeholder="0-100"
@@ -162,7 +162,7 @@ export default function UploadAnswers() {
 
                   <div className="space-y-2">
                     <Label htmlFor={`answer-${entry.id}`}>Answer Text</Label>
-                    <Textarea 
+                    <Textarea
                       id={`answer-${entry.id}`}
                       placeholder="Paste the student's answer content here..."
                       value={entry.answerText}
@@ -177,29 +177,29 @@ export default function UploadAnswers() {
         </AnimatePresence>
 
         <div className="flex flex-col md:flex-row gap-4 justify-between pt-4">
-          <Button 
-            variant="outline" 
-            onClick={addEntry} 
+          <Button
+            variant="outline"
+            onClick={addEntry}
             className="h-12 border-dashed border-2 hover:border-primary hover:bg-primary/5"
           >
             <Plus className="w-4 h-4 mr-2" />
             Add Another Entry
           </Button>
 
-          <Button 
-            onClick={handleSubmit} 
+          <Button
+            onClick={handleSubmit}
             disabled={isPending}
             className="h-12 px-8 bg-gradient-to-r from-primary to-blue-600 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all"
           >
             {isPending ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Analyzing...
+                Processing...
               </>
             ) : (
               <>
                 <Upload className="w-4 h-4 mr-2" />
-                Submit & Analyze Fairness
+                Submit & Process
               </>
             )}
           </Button>

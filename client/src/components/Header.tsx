@@ -20,7 +20,7 @@ export function Header() {
                 <GraduationCap className="w-6 h-6 text-primary" />
               </div>
               <h1 className="text-xl font-bold font-display text-foreground">
-                Campus Fair AI
+                Campus Insight
               </h1>
             </div>
           </div>
@@ -38,7 +38,7 @@ export function Header() {
         </SheetContent>
       </Sheet>
       <div className="flex-1 text-center font-bold font-display text-lg">
-        Campus Fair AI
+        Campus Insight
       </div>
       <div className="w-10" /> {/* Spacer for balance */}
     </header>

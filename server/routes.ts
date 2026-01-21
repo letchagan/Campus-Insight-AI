@@ -88,64 +88,78 @@ export async function registerRoutes(
     try {
       const { subject } = api.reports.generate.input.parse(req.body);
       const answers = await storage.getAnswerScriptsBySubject(subject);
-      
+
       if (answers.length === 0) {
         return res.status(400).json({ message: "No answers found for this subject" });
       }
 
-      // 1. Analysis Logic (Mock NLP)
-      const similarAnswerPairs: { id1: number; id2: number; similarity: number; markDiff: number }[] = [];
-      const questions = [...new Set(answers.map(a => a.questionId))];
-      
-      let totalMarks = 0;
+      let analysis;
+      try {
+        // Try Gemini Analysis first
+        const { analyzeFairness } = await import("./lib/gemini");
+        analysis = await analyzeFairness(answers);
+      } catch (geminiError) {
+        console.error("Gemini analysis failed, falling back to local analysis:", geminiError);
 
-      for (const qId of questions) {
-        const qAnswers = answers.filter(a => a.questionId === qId);
-        for (let i = 0; i < qAnswers.length; i++) {
-          totalMarks += qAnswers[i].marks;
-          for (let j = i + 1; j < qAnswers.length; j++) {
-            const a1 = qAnswers[i];
-            const a2 = qAnswers[j];
-            const similarity = calculateSimilarity(a1.answerText, a2.answerText);
-            const markDiff = Math.abs(a1.marks - a2.marks);
+        // Fallback: Local Mock NLP Logic
+        const similarAnswerPairs: { id1: number; id2: number; similarity: number; markDiff: number }[] = [];
+        const questions = Array.from(new Set(answers.map(a => a.questionId)));
+        let totalMarks = 0;
 
-            // Flag suspicious pairs: High similarity (>0.7) but mark difference > 2
-            if (similarity > 0.7 && markDiff > 2) {
-              similarAnswerPairs.push({
-                id1: a1.id,
-                id2: a2.id,
-                similarity: Number(similarity.toFixed(2)),
-                markDiff
-              });
+        for (const qId of questions) {
+          const qAnswers = answers.filter(a => a.questionId === qId);
+          for (let i = 0; i < qAnswers.length; i++) {
+            totalMarks += qAnswers[i].marks;
+            for (let j = i + 1; j < qAnswers.length; j++) {
+              const a1 = qAnswers[i];
+              const a2 = qAnswers[j];
+              const similarity = calculateSimilarity(a1.answerText, a2.answerText);
+              const markDiff = Math.abs(a1.marks - a2.marks);
+
+              if (similarity > 0.7 && markDiff > 2) {
+                similarAnswerPairs.push({
+                  id1: a1.id,
+                  id2: a2.id,
+                  similarity: Number(similarity.toFixed(2)),
+                  markDiff
+                });
+              }
             }
           }
         }
+
+        const averageMarks = Number((totalMarks / answers.length).toFixed(2));
+        let fairnessScore = 100 - (similarAnswerPairs.length * 5);
+        if (fairnessScore < 0) fairnessScore = 0;
+
+        let biasRisk = "Low";
+        if (fairnessScore < 50) biasRisk = "High";
+        else if (fairnessScore < 80) biasRisk = "Medium";
+
+        analysis = {
+          fairnessScore,
+          biasRisk,
+          similarAnswerPairs,
+          explanation: `Automated analysis of ${answers.length} answer scripts. Found ${similarAnswerPairs.length} potential inconsistencies. (Local Analysis)`
+        };
       }
 
+      // Calculate average marks if not returned by Gemini (Gemini response doesn't include it in my interface)
+      // Wait, my Gemini interface doesn't have averageMarks in 'AnalysisResult' but schema needs it in 'details'.
+      // I should add averageMarks calculation here as Gemini might not calculate it accurately or I didn't ask for it.
+
+      const totalMarks = answers.reduce((sum, a) => sum + a.marks, 0);
       const averageMarks = Number((totalMarks / answers.length).toFixed(2));
-      
-      // Calculate Fairness Score (100 - penalties)
-      // Penalty for each suspicious pair
-      let fairnessScore = 100 - (similarAnswerPairs.length * 5);
-      if (fairnessScore < 0) fairnessScore = 0;
 
-      // Determine Risk Level
-      let biasRisk = "Low";
-      if (fairnessScore < 50) biasRisk = "High";
-      else if (fairnessScore < 80) biasRisk = "Medium";
-
-      // Explanation
-      const explanation = `Analyzed ${answers.length} answer scripts. Found ${similarAnswerPairs.length} pairs of answers with high textual similarity but significant mark discrepancies. Average marks for subject: ${averageMarks}.`;
-
-      // 2. Save Report
+      // Save Report
       const report = await storage.createEvaluationReport({
         subject,
-        fairnessScore,
-        biasRisk,
+        fairnessScore: analysis.fairnessScore,
+        biasRisk: analysis.biasRisk,
         details: {
-          similarAnswerPairs,
+          similarAnswerPairs: analysis.similarAnswerPairs,
           averageMarks,
-          explanation
+          explanation: analysis.explanation
         }
       });
 
@@ -169,7 +183,7 @@ async function seedData() {
   const existing = await storage.getAnswerScriptsBySubject();
   if (existing.length === 0) {
     console.log("Seeding sample data...");
-    
+
     // Sample 1: Data Structures - Fairly graded
     const dsAnswers = [
       { subject: "Data Structures", questionId: "Q1", marks: 10, answerText: "A stack is a linear data structure that follows the LIFO (Last In First Out) principle." },
@@ -185,7 +199,7 @@ async function seedData() {
     ];
 
     await storage.createAnswerScriptsBulk([...dsAnswers, ...algoAnswers]);
-    
+
     // Generate reports for them
     // Note: In real app, we'd call the logic function directly, but here we can just rely on user generating it or leave it blank. 
     // Actually, let's just seed answers so the user can click "Generate" on the dashboard.
